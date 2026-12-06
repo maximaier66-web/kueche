@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <pattern id="g" width="16" height="16" patternUnits="userSpaceOnUse">
+      <rect width="16" height="16" fill="#fff"/>
+      <rect width="8" height="16" fill="#2546C9" opacity=".42"/>
+      <rect width="16" height="8" fill="#2546C9" opacity=".42"/>
+    </pattern>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#g)"/>
+  <circle cx="32" cy="33" r="20" fill="#fff"/>
+  <circle cx="32" cy="35" r="13" fill="#EF4B35"/>
+  <path d="M32 22c-3-4-8-4-10-2 4 0 7 2 10 4 3-2 6-4 10-4-2-2-7-2-10 2z" fill="#2A9566"/>
+</svg>

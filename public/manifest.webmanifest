@@ -1,0 +1,16 @@
+{
+  "name": "Unsere Küche",
+  "short_name": "Küche",
+  "description": "Rezepte sammeln und gemeinsam einkaufen",
+  "lang": "de",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F5F7FD",
+  "theme_color": "#2546C9",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
