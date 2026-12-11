@@ -1,4 +1,4 @@
-// Prüft die echte Datenbank mit drei Test-Konten (Max, Abby, ein Fremder) und räumt danach alles weg.
+// Prüft die echte Datenbank mit drei Test-Konten (Hubby, Wifey, ein Fremder) und räumt danach alles weg.
 // Aufruf: node --env-file=.env.local scripts/test-live.mjs
 // Braucht SUPABASE_ACCESS_TOKEN: holt damit den geheimen Schlüssel nur in den Speicher, gibt ihn nie aus.
 // Test-Konten werden als Admin angelegt, dadurch geht keine Bestätigungs-Mail raus.
@@ -41,25 +41,25 @@ async function makeUser(name) {
 
 const created = []
 try {
-  for (const n of ['max', 'abby', 'fremd']) await makeUser(n)
-  const { max: A, abby: B, fremd: C } = clients
+  for (const n of ['hubby', 'wifey', 'fremd']) await makeUser(n)
+  const { hubby: A, wifey: B, fremd: C } = clients
 
   // Haushalt
-  const { data: hid, error: e1 } = await A.rpc('create_household', { p_display_name: 'Testmax' })
-  ok(!e1 && hid, 'Max gründet die Küche')
+  const { data: hid, error: e1 } = await A.rpc('create_household', { p_display_name: 'Testhubby' })
+  ok(!e1 && hid, 'Hubby gründet die Küche')
   created.push(hid)
   const { data: hh } = await A.from('households').select('invite_code').eq('id', hid).single()
-  ok(hh?.invite_code?.length === 6, `Einladungscode sichtbar für Max (${hh?.invite_code?.length} Zeichen)`)
-  const { error: e2 } = await B.rpc('join_household', { p_code: hh.invite_code.toLowerCase(), p_display_name: 'Testabby' })
-  ok(!e2, 'Abby tritt mit Code bei (auch klein geschrieben)')
+  ok(hh?.invite_code?.length === 6, `Einladungscode sichtbar für Hubby (${hh?.invite_code?.length} Zeichen)`)
+  const { error: e2 } = await B.rpc('join_household', { p_code: hh.invite_code.toLowerCase(), p_display_name: 'Testwifey' })
+  ok(!e2, 'Wifey tritt mit Code bei (auch klein geschrieben)')
   const { data: hidC } = await C.rpc('create_household', { p_display_name: 'Fremd' })
   created.push(hidC)
   const { error: e3 } = await C.rpc('join_household', { p_code: hh.invite_code, p_display_name: 'Fremd' })
   ok(e3 && /schon in einem Haushalt|voll/.test(e3.message), `Fremder kommt nicht rein: "${e3?.message}"`)
   const { data: mem } = await B.from('household_members').select('display_name').eq('household_id', hid)
-  ok(mem?.length === 2, 'Abby sieht beide Mitglieder')
+  ok(mem?.length === 2, 'Wifey sieht beide Mitglieder')
 
-  // Live-Update: Abby hört zu, Max schreibt
+  // Live-Update: Wifey hört zu, Hubby schreibt
   let heard = false
   // Erst schreiben, wenn die Datenbank-Seite bestätigt hat ("Subscribed to PostgreSQL")
   const ready = new Promise(res => {
@@ -76,27 +76,27 @@ try {
     household_id: hid, title: 'Test-Tiramisu', source: 'insta', source_url: 'https://www.instagram.com/p/Ddl8TrnqziA/', portions: 4,
     emoji: '🍰', color: '#FFF1C7', ingredients: [{ name: 'Mascarpone', amount: 750, unit: 'g' }, { name: 'Zucker', amount: 150, unit: 'g' }], steps: ['Alles verrühren.'],
   }).select('id, created_by').single()
-  ok(!e4 && rec?.created_by === users.max, 'Max speichert ein Rezept, "von Max" stimmt')
+  ok(!e4 && rec?.created_by === users.hubby, 'Hubby speichert ein Rezept, "von Hubby" stimmt')
   const { data: seenB } = await B.from('recipes').select('id')
-  ok(seenB?.length === 1, 'Abby sieht das Rezept')
+  ok(seenB?.length === 1, 'Wifey sieht das Rezept')
   const { data: seenC } = await C.from('recipes').select('id')
   ok(seenC?.length === 0, 'Der Fremde sieht es nicht')
   const { error: e5 } = await C.from('recipes').insert({ household_id: hid, title: 'Eindringling' })
   ok(!!e5, 'Der Fremde kann nichts in eure Küche schreiben')
   const { error: e6 } = await C.from('list_recipes').insert({ household_id: hidC, recipe_id: rec.id, portions: 2 })
   ok(!!e6, 'Der Fremde kann euer Rezept nicht auf seine Liste setzen')
-  const { error: e6b } = await B.from('recipes').update({ title: 'Tiramisu von Abby' }).eq('id', rec.id)
-  ok(!e6b, 'Abby kann das Rezept bearbeiten')
+  const { error: e6b } = await B.from('recipes').update({ title: 'Tiramisu von Wifey' }).eq('id', rec.id)
+  ok(!e6b, 'Wifey kann das Rezept bearbeiten')
   const { error: e6c } = await B.from('recipes').update({ household_id: hidC }).eq('id', rec.id)
   ok(!!e6c, 'Ein Rezept kann nicht in einen anderen Haushalt verschoben werden')
 
   // Liste
   const { error: e7 } = await B.from('list_recipes').insert({ household_id: hid, recipe_id: rec.id, portions: 2 })
-  ok(!e7, 'Abby setzt das Rezept auf die Liste')
+  ok(!e7, 'Wifey setzt das Rezept auf die Liste')
   const { error: e8 } = await A.from('list_extras').insert({ household_id: hid, name: 'Klopapier', amount: null, unit: '' })
-  ok(!e8, 'Max schreibt Klopapier dazu')
+  ok(!e8, 'Hubby schreibt Klopapier dazu')
   const { error: e9 } = await B.from('list_marks').upsert({ household_id: hid, item_key: 'mascarpone|g', state: 'done' })
-  ok(!e9, 'Abby hakt Mascarpone ab')
+  ok(!e9, 'Wifey hakt Mascarpone ab')
   const { error: e10 } = await A.from('cat_overrides').upsert({ household_id: hid, name_key: 'klopapier', cat: 'haushalt' })
   ok(!e10, 'Bereich merken klappt')
   const { error: e11 } = await A.from('store_orders').upsert({ household_id: hid, store: 'REWE', aisles: ['kuehl', 'obst'] })
@@ -105,7 +105,7 @@ try {
   ok(marksC?.length === 0, 'Der Fremde sieht eure Haken nicht')
 
   await new Promise(r => setTimeout(r, 3000))
-  ok(heard, 'Live-Update: Abbys Handy merkt sofort, dass Max etwas dazugeschrieben hat')
+  ok(heard, 'Live-Update: Wifeys Handy merkt sofort, dass Hubby etwas dazugeschrieben hat')
   if (ch) await B.removeChannel(ch)
 
   // Nicht eingeloggt
