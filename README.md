@@ -4,7 +4,7 @@
 
 Web-App für zwei Personen in einem Haushalt: Rezepte sammeln, mit einem Tipp auf die Einkaufsliste setzen, Mengen werden umgerechnet und zusammengezählt, und die Liste ist nach den Gängen im eigenen Supermarkt sortiert. Änderungen erscheinen sofort auf dem anderen Handy.
 
-> TODO Max: 2–3 Screenshots (Rezepte, Einkaufsliste, Rezept einfügen). Die Live-Version ist privat im Einsatz, die Registrierung ist geschlossen.
+Die Live-Version ist privat im Einsatz, die Registrierung ist geschlossen.
 
 ## Problem
 Rezepte aus Instagram-Videos landeten in WhatsApp und der Notizen-App. Dort gibt es keine Sortierung, kein Abhaken, und Mengen muss man selbst ausrechnen. Ein früherer Versuch speicherte Zutaten als freien Text; damit ließen sich weder Portionen umrechnen noch gleiche Zutaten zusammenzählen.
